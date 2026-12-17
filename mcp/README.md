@@ -30,7 +30,7 @@ Application-level isolation, **not** an operating-system sandbox:
 - the child environment keeps only OpenFOAM / MPI variables, `HOME` points at the case, API credentials are not passed;
 - rlimits: 4 GB virtual memory, 512 MB per file.
 
-Programs still run as the user who started the server, so in principle some unknown file-reading entry point in OpenFOAM could reach files outside the case. Strong isolation needs bubblewrap (this host has `kernel.apparmor_restrict_unprivileged_userns=1`, which forbids unprivileged user namespaces) or a separate system user that cannot see the benchmark.
+Programs still run as the user who started the server, so in principle some unknown file-reading entry point in OpenFOAM could reach files outside the case. Strong isolation needs bubblewrap or a separate system user that cannot see the benchmark. On Ubuntu 24.04+ bubblewrap first needs an AppArmor profile (`kernel.apparmor_restrict_unprivileged_userns=1` forbids unprivileged user namespaces by default). Setup and verification: [docs/SANDBOX.md](../docs/SANDBOX.md).
 
 ## Tests
 
