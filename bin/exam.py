@@ -266,6 +266,9 @@ def collect(a):
         rc = max(rc, r.returncode)
     else:
         print("scorecard: ./bench report " + " ".join(str(r) for r in runs))
+    # keep every answer in the result store (bin/store.py); selftests set NSBENCH_NO_STORE
+    if not os.environ.get("NSBENCH_NO_STORE"):
+        subprocess.run([sys.executable, str(ROOT / "bin" / "store.py"), "ingest", *map(str, runs)], cwd=ROOT)
     sys.exit(rc)
 
 
