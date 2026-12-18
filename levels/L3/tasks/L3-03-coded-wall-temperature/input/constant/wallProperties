@@ -1,0 +1,4 @@
+FoamFile { version 2.0; format ascii; class dictionary; object wallProperties; }
+Tm 300.0;       // mean wall temperature, K
+dT 15.0;      // amplitude of the wall temperature, K
+lambda 0.04;  // wavelength along x, m

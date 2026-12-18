@@ -1,0 +1,5 @@
+FoamFile { version 2.0; format ascii; class dictionary; object inletProperties; }
+Ub 0.05;   // mean velocity scale, m/s
+A 0.4;     // relative amplitude of the pulsation
+f 1.0;     // frequency, Hz
+Tr 0.5;   // start-up ramp duration, s

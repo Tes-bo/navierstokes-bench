@@ -1,0 +1,4 @@
+FoamFile { version 2.0; format ascii; class dictionary; object convectionProperties; }
+hc 0.02;       // heat transfer coefficient divided by rho cp, m/s
+Tinf 350.0;   // temperature of the surroundings, K
+k 0.001;         // diffusivity of T, m^2/s (equal to DT in transportProperties)
