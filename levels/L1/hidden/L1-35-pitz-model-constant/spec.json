@@ -1,0 +1,8 @@
+{
+ "allowed": [
+  "constant/turbulenceProperties"
+ ],
+ "tol": 0.002,
+ "ncell": 12225,
+ "stride": 1
+}

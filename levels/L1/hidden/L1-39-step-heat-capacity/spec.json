@@ -1,0 +1,8 @@
+{
+ "allowed": [
+  "constant/thermophysicalProperties"
+ ],
+ "tol": 0.002,
+ "ncell": 5250,
+ "stride": 1
+}

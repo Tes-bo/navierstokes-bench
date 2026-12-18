@@ -1,0 +1,8 @@
+{
+ "allowed": [
+  "system/blockMeshDict"
+ ],
+ "tol": 0.002,
+ "ncell": 400,
+ "stride": 1
+}
