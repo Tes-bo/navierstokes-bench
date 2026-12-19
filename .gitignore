@@ -1,5 +1,8 @@
 runs/
 scratch/
+# scorecards and leaderboards stay local (usage and run details); the public one is LEADERBOARD.md (./bench store public)
+results/*
+!results/README.md
 __pycache__/
 *.pyc
 ._*
