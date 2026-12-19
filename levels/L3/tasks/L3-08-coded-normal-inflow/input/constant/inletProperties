@@ -1,0 +1,2 @@
+FoamFile { version 2.0; format ascii; class dictionary; object inletProperties; }
+Q 5e-07;   // volumetric flow rate through the whole inlet patch, m^3/s

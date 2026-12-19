@@ -1,0 +1,4 @@
+FoamFile { version 2.0; format ascii; class dictionary; object sourceProperties; }
+kr 5.0;   // first-order decay rate, 1/s: the sink is -kr T
+xa 0.03;   // the sink acts in the cells whose centre has xa < x < xb, m
+xb 0.07;
