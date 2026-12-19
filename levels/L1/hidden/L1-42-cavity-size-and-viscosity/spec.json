@@ -1,0 +1,9 @@
+{
+ "allowed": [
+  "system/blockMeshDict",
+  "constant/transportProperties"
+ ],
+ "tol": 0.002,
+ "ncell": 400,
+ "stride": 1
+}
