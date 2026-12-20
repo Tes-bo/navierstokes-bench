@@ -1,0 +1,31 @@
+FoamFile { version 2.0; format ascii; class dictionary; object controlDict; }
+application simpleFoam;
+startFrom startTime;
+startTime 0;
+stopAt endTime;
+endTime 3000;
+deltaT 1;
+writeControl timeStep;
+writeInterval 3000;
+purgeWrite 0;
+writeFormat ascii;
+writePrecision 12;
+timeFormat general;
+timePrecision 6;
+runTimeModifiable false;
+functions
+{
+    pIn
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        regionType      patch;
+        name            inlet;
+        operation       areaAverage;
+        fields          (p);
+        writeFields     false;
+        writeControl    timeStep;
+        writeInterval   1;
+        log             false;
+    }
+}

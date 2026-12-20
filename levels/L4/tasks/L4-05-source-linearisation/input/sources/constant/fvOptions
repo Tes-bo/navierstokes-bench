@@ -1,0 +1,43 @@
+FoamFile { version 2.0; format ascii; class dictionary; object fvOptions; }
+srcA
+{
+    type            scalarSemiImplicitSource;
+    selectionMode   cellZone;
+    cellZone        zA;
+    volumeMode      specific;
+    sources { T (0.3 -1.5); }
+}
+srcB
+{
+    type            scalarSemiImplicitSource;
+    selectionMode   cellZone;
+    cellZone        zB;
+    volumeMode      absolute;
+    sources { T (-8.5e-05 0.000204); }
+}
+srcC
+{
+    type            scalarCodedSource;
+    name            srcC;
+    selectionMode   cellZone;
+    cellZone        zC;
+    fields          (T);
+    codeInclude
+    #{
+        #include "fvm.H"
+    #};
+    codeAddSup
+    #{
+        const scalarField& V = mesh_.V();                       // cell volumes
+        const scalarField& Told = eqn.psi().primitiveField();   // T at the start of the step
+        scalarField& diag = eqn.diag();
+        scalarField& src = eqn.source();
+        for (const label celli : cells_)
+        {
+            diag[celli] += V[celli]*(-2.6);
+            src[celli] -= V[celli]*(0.8);
+        }
+    #};
+    codeCorrect #{ #};
+    codeConstrain #{ #};
+}

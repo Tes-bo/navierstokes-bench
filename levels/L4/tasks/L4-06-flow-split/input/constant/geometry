@@ -1,0 +1,12 @@
+FoamFile { version 2.0; format ascii; class dictionary; object geometry; }
+// Parameters of this case (SI). Not read by any solver; system/blockMeshDict and the fields are built from
+// them. The case is 2D: one cell deep, span Lz below, front and back empty.
+H1  0.006;   // gap of the upper branch (patch outlet1), m
+H2  0.004;   // gap of the lower branch (patch outlet2), m
+t   0.002;   // splitter thickness, m
+Li  0.02;   // length of the entry channel upstream of the splitter, m
+L1  0.12;   // length of the upper branch, m
+L2  0.05;   // length of the lower branch, m
+nu  1e-06;   // kinematic viscosity, m^2/s
+Q   6e-05;   // inlet volume flow per metre of span, m^2/s
+Lz  0.001;   // mesh depth, m (the flux through a patch is Q * Lz)

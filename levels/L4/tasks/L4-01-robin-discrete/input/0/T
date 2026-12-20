@@ -1,0 +1,27 @@
+FoamFile { version 2.0; format ascii; class volScalarField; object T; }
+dimensions [0 0 0 1 0 0 0];
+internalField uniform 4.1;
+boundaryField
+{
+    base { type fixedValue; value uniform 1.6; }
+    skin
+    {
+        type            codedMixed;
+        name            skinExchange;
+        refValue        uniform 4.1;
+        refGradient     uniform 0;
+        valueFraction   uniform 0;
+        value           uniform 4.1;
+        code
+        #{
+            // exchange with the surroundings: -DT dT/dn = h (T - Tsur)
+            const scalar h = 0.011;
+            const scalar Tsur = 4.1;
+            const fvPatchScalarField& DTp = this->patch().lookupPatchField<volScalarField, scalar>("DT");
+            this->refValue() = Tsur;
+            this->refGrad() = 0;
+            this->valueFraction() = h/(h + DTp*this->patch().deltaCoeffs());
+        #};
+    }
+    sides { type empty; }
+}

@@ -1,0 +1,5 @@
+FoamFile { version 2.0; format ascii; class dictionary; object labData; }
+// test rig: water at 20 C in a plane channel (gap 12 mm, length 0.3 m), fed from a constant-head tank
+rho             998;        // kg/m^3
+mu              0.001;        // Pa s
+supplyPressure  0.2;       // Pa, gauge total pressure at the channel entry; the exit is at 0 Pa gauge

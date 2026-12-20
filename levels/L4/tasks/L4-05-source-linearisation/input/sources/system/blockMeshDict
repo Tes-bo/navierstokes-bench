@@ -1,0 +1,30 @@
+FoamFile { version 2.0; format ascii; class dictionary; object blockMeshDict; }
+convertToMeters 1;
+vertices
+(
+    (0 0 0)
+    (0 0.05 0)
+    (0 0.05 0.02)
+    (0 0 0.02)
+    (0.1 0 0)
+    (0.1 0.05 0)
+    (0.1 0.05 0.02)
+    (0.1 0 0.02)
+    (0.27 0 0)
+    (0.27 0.05 0)
+    (0.27 0.05 0.02)
+    (0.27 0 0.02)
+    (0.4 0 0)
+    (0.4 0.05 0)
+    (0.4 0.05 0.02)
+    (0.4 0 0.02)
+);
+blocks
+(
+    hex (0 4 5 1 3 7 6 2) zA (1 1 1) simpleGrading (1 1 1)
+    hex (4 8 9 5 7 11 10 6) zB (1 1 1) simpleGrading (1 1 1)
+    hex (8 12 13 9 11 15 14 10) zC (1 1 1) simpleGrading (1 1 1)
+);
+edges ();
+boundary ();
+defaultPatch { name walls; type patch; }
