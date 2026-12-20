@@ -1,0 +1,27 @@
+FoamFile { version 2.0; format ascii; class dictionary; object controlDict; }
+application laplacianFoam;
+startFrom startTime;
+startTime 0;
+stopAt endTime;
+endTime 31536054000;
+deltaT 3600;
+writeControl timeStep;
+writeInterval 8760015;
+purgeWrite 0;
+writeFormat ascii;
+writePrecision 14;
+timeFormat general;
+timePrecision 14;
+runTimeModifiable false;
+functions
+{
+    probes
+    {
+        type            probes;
+        libs            (sampling);
+        writeControl    timeStep;
+        writeInterval   24;
+        fields          (T);
+        probeLocations  ((0.6 0.05 0.05));
+    }
+}

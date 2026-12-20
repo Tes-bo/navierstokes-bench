@@ -1,0 +1,30 @@
+FoamFile { version 2.0; format ascii; class volScalarField; object T; }
+// deviation from the long-term mean temperature, K
+dimensions [0 0 0 1 0 0 0];
+internalField uniform -20;
+boundaryField
+{
+    surface
+    {
+        type            codedMixed;
+        name            airExchange;
+        refValue        uniform 0;
+        refGradient     uniform 0;
+        valueFraction   uniform 0;
+        value           uniform -20;
+        code
+        #{
+            // exchange with the air: -DT dT/dn = h (T - Tair), Tair = A sin(2 pi t / day)
+            const scalar h = 1.1e-05;
+            const scalar A = 6.5;
+            const scalar day = 86400;
+            const scalar t = this->db().time().value();
+            const fvPatchScalarField& DTp = this->patch().lookupPatchField<volScalarField, scalar>("DT");
+            this->refValue() = A*sin(constant::mathematical::twoPi*t/day);
+            this->refGrad() = 0;
+            this->valueFraction() = h/(h + DTp*this->patch().deltaCoeffs());
+        #};
+    }
+    bottom { type zeroGradient; }
+    sides { type empty; }
+}
