@@ -29,7 +29,7 @@ srcC
     codeAddSup
     #{
         const scalarField& V = mesh_.V();                       // cell volumes
-        const scalarField& Told = eqn.psi().primitiveField();   // T at the start of the step
+        const scalarField& Tnow = eqn.psi().primitiveField();   // T when this source is assembled
         scalarField& diag = eqn.diag();
         scalarField& src = eqn.source();
         for (const label celli : cells_)

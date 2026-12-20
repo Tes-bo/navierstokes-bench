@@ -3,4 +3,4 @@ solvers
 {
     T { solver PCG; preconditioner DIC; tolerance 1e-15; relTol 0; }
 }
-SIMPLE { nNonOrthogonalCorrectors 0; }
+SIMPLE { nNonOrthogonalCorrectors 2; }
