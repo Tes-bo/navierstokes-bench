@@ -1,0 +1,52 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2412                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _8dbc61e11c-20241220 OPENFOAM=2412 version=v2412
+Arch   : "LSB;label=32;scalar=64"
+Exec   : scalarTransportFoam -case studies/N160
+Date   : Dec 20 2026
+Time   : 22:09:49
+Host   : node0
+PID    : 1000
+I/O    : uncollated
+Case   : studies/N160
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+
+SIMPLE: no convergence criteria found. Calculations will run for 1 steps.
+
+Reading field T
+
+Reading field U
+
+Reading transportProperties
+
+Reading diffusivity DT
+
+Reading/calculating face flux field phi
+
+No finite volume options present
+
+Calculating scalar transport
+
+Courant Number mean: 20 max: 43.323118369672
+Time = 1
+
+smoothSolver:  Solving for T, Initial residual = 1, Final residual = 0.000980778383280444, No Iterations 44
+volFieldValue volAvg write:
+    volAverage(region0) of T = 0.0866504530373828
+
+End
+

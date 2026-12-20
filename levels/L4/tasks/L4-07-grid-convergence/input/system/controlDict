@@ -9,18 +9,20 @@ writeControl timeStep;
 writeInterval 1;
 purgeWrite 0;
 writeFormat ascii;
-writePrecision 12;
+writePrecision 15;
 timeFormat general;
 timePrecision 6;
 runTimeModifiable false;
 functions
 {
-    probes
+    volAvg
     {
-        type            probes;
-        libs            (sampling);
+        type            volFieldValue;
+        libs            (fieldFunctionObjects);
         fields          (T);
-        probeLocations  ((0.34 0.005 0.005));
+        operation       volAverage;
+        regionType      all;
+        writeFields     false;
         writeControl    timeStep;
     }
 }
