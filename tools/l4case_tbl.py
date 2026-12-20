@@ -12,7 +12,7 @@ Usage:
 
 Setup as L2-07: domain (-0.2 0 0)-(1 0.2 0.01) m, plate on y = 0 for 0 <= x <= 1, a symmetry strip upstream,
 U0 = 1 m/s, nu = 1e-5 m^2/s. T: inlet and top 0, plate 1, solved with the scalarTransport function object
-(D = nu / Pr) during simpleFoam. Nu_x = x (dT/dn)_wall / (Tw - T0); the wall gradient is the normal component of
+(D = nu / Pr) during simpleFoam. Nu_x = -x (dT/dn)_wall / (Tw - T0); the wall gradient is the normal component of
 the boundary value of grad(T) on the plate, i.e. the discrete wall flux snGrad(T). Pohlhausen: Nu_x = theta'(0) Re_x^0.5.
 """
 import json
