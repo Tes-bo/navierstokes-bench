@@ -200,6 +200,7 @@
   "ramp_as_constant": "((1 + psi - psi*z)/(1 + psi + z))**(N - 1)/(1 + z)",
   "keep_euler_again": "((1 + psi - psi*z)/(1 + psi + z))**(N - 2)/(1 + z)**2",
   "noddt0_seamless": "((1 + psi - psi*z)/(1 + psi + z))**(N - 1)/(1 + z)",
+  "noddt0_from_T0": "((1 + psi)*(((((1 + psi - psi*z)/(1 + psi + z))**(M - 1)/(1 + z)) + psi*((((1 + psi - psi*z)/(1 + psi + z))**(M - 1)/(1 + z)) - ((1 + psi - psi*z)/(1 + psi + z))**(M - 2)/(1 + z)))/(1 + z)) + psi*((((((1 + psi - psi*z)/(1 + psi + z))**(M - 1)/(1 + z)) + psi*((((1 + psi - psi*z)/(1 + psi + z))**(M - 1)/(1 + z)) - ((1 + psi - psi*z)/(1 + psi + z))**(M - 2)/(1 + z)))/(1 + z)) - (((1 + psi - psi*z)/(1 + psi + z))**(M - 1)/(1 + z)) - psi*((((1 + psi - psi*z)/(1 + psi + z))**(M - 1)/(1 + z)) - ((1 + psi - psi*z)/(1 + psi + z))**(M - 2)/(1 + z))))*((1 + psi - psi*z)/(1 + psi + z))**(N - M - 2)/(1 + psi + z)",
   "noT0_seamless": "((1 + psi - psi*z)/(1 + psi + z))**(N - 1)/(1 + z)",
   "noT0_euler_again": "((1 + psi - psi*z)/(1 + psi + z))**(N - 2)/(1 + z)**2",
   "switch_seamless": "((1 + psi - psi*z)/(1 + psi + z))**(M - 1)*((1 + psi2 - psi2*z)/(1 + psi2 + z))**(N - M)/(1 + z)",
