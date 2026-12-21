@@ -23,7 +23,7 @@ from pathlib import Path
 
 APPS = {
     "blockMesh", "setFields", "checkMesh", "postProcess", "foamListTimes",
-    "icoFoam", "simpleFoam", "pisoFoam", "pimpleFoam",
+    "laplacianFoam", "icoFoam", "simpleFoam", "pisoFoam", "pimpleFoam",
     "rhoCentralFoam", "sonicFoam", "rhoPimpleFoam", "rhoSimpleFoam",
 }
 MAX_BYTES = 1024 * 1024

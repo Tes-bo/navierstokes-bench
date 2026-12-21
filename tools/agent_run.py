@@ -17,6 +17,7 @@ The model gets only the text of prompt.md and this directory (through the 5 open
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -48,17 +49,109 @@ class ApiError(RuntimeError):
     pass
 
 
-def post(url, headers, body, log):
+# 520-524: a proxy in front of the API gave up (524 = no first byte within its timeout, typically ~100 s)
+RETRY_STATUS = (408, 409, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524, 529)
+
+
+class StreamBroken(RuntimeError):
+    pass
+
+
+# Some proxies end a broken upstream stream with an ordinary end_turn and a short notice as the only text, e.g.
+# '[Upstream stream interrupted before completion - please retry.]'. Treat that as a broken stream, not an answer.
+PROXY_ABORT = re.compile(r'^\s*\[?\s*upstream\b.{0,40}\b(interrupted|aborted|disconnected|failed)\b.{0,80}\bretry\b.{0,10}\]?\s*$',
+                         re.I | re.S)
+
+
+def check_proxy_abort(msg):
+    for b in msg.get('content') or []:
+        if b.get('type') == 'text' and len(b.get('text', '')) < 200 and PROXY_ABORT.match(b.get('text', '')):
+            raise StreamBroken(f"proxy abort notice instead of an answer: {b['text'].strip()[:120]!r}")
+    return msg
+
+
+def sse_message(r):
+    """Rebuild an Anthropic Messages response (same shape as the non-streaming JSON) from its SSE stream."""
+    msg, blocks, partial, done, event = None, {}, {}, False, None
+    for raw in r.iter_lines(decode_unicode=True):
+        if not raw:
+            continue
+        if raw.startswith('event:'):
+            event = raw[6:].strip()
+            continue
+        if not raw.startswith('data:'):
+            continue
+        try:
+            data = json.loads(raw[5:].strip())
+        except json.JSONDecodeError as e:
+            raise StreamBroken(f'bad SSE data: {raw[:120]}') from e
+        t = data.get('type') or event
+        if t == 'message_start':
+            msg = dict(data.get('message') or {})
+            msg['usage'] = dict(msg.get('usage') or {})
+        elif t == 'content_block_start':
+            i = data['index']
+            blocks[i] = dict(data.get('content_block') or {})
+            if blocks[i].get('type') in ('tool_use', 'server_tool_use'):
+                partial[i] = ''
+        elif t == 'content_block_delta':
+            i, d = data['index'], data.get('delta') or {}
+            b, dt = blocks.setdefault(i, {}), d.get('type')
+            if dt == 'text_delta':
+                b['text'] = b.get('text', '') + d.get('text', '')
+            elif dt == 'thinking_delta':
+                b['thinking'] = b.get('thinking', '') + d.get('thinking', '')
+            elif dt == 'signature_delta':
+                b['signature'] = b.get('signature', '') + d.get('signature', '')
+            elif dt == 'input_json_delta':
+                partial[i] = partial.get(i, '') + d.get('partial_json', '')
+            elif dt == 'citations_delta':
+                b.setdefault('citations', []).append(d.get('citation'))
+        elif t == 'content_block_stop':
+            i = data['index']
+            if i in partial:
+                js = partial.pop(i)
+                try:
+                    blocks[i]['input'] = json.loads(js) if js.strip() else {}
+                except json.JSONDecodeError:
+                    blocks[i]['input'] = {'__bad_json__': js}
+        elif t == 'message_delta':
+            if msg is None:
+                raise StreamBroken('message_delta before message_start')
+            msg.update({k: v for k, v in (data.get('delta') or {}).items() if k in ('stop_reason', 'stop_sequence')})
+            msg['usage'].update({k: v for k, v in (data.get('usage') or {}).items() if v is not None})
+        elif t == 'message_stop':
+            done = True
+            break
+        elif t == 'error':
+            raise StreamBroken(f"stream error: {json.dumps(data.get('error'))[:300]}")
+    if msg is None or not done:
+        raise StreamBroken('stream ended before message_stop')
+    msg['content'] = [blocks[i] for i in sorted(blocks)]
+    return msg
+
+
+def post(url, headers, body, log, stream=False):
     delays = [5, 15, 30, 60, 120]
     for attempt in range(len(delays) + 1):
         try:
-            r = requests.post(url, headers=headers, json=body, timeout=600)
-            if r.status_code == 200:
-                return r.json()
-            msg = f"HTTP {r.status_code}: {r.text[:300]}"
-            if r.status_code not in (408, 409, 429, 500, 502, 503, 504, 529):
+            if stream:
+                # read timeout is per chunk; the server sends ping events while it thinks
+                with requests.post(url, headers=headers, json=dict(body, stream=True), stream=True,
+                                   timeout=(30, 300)) as r:
+                    if r.status_code == 200:
+                        if 'text/event-stream' not in (r.headers.get('content-type') or ''):
+                            return check_proxy_abort(r.json())  # relay ignored stream=true, answered in one piece
+                        return check_proxy_abort(sse_message(r))
+                    msg = f"HTTP {r.status_code}: {r.text[:300]}"
+            else:
+                r = requests.post(url, headers=headers, json=body, timeout=600)
+                if r.status_code == 200:
+                    return check_proxy_abort(r.json())
+                msg = f"HTTP {r.status_code}: {r.text[:300]}"
+            if r.status_code not in RETRY_STATUS:
                 raise ApiError(msg)
-        except requests.RequestException as e:
+        except (requests.RequestException, StreamBroken, ValueError) as e:
             msg = f"{type(e).__name__}: {e}"
         if attempt == len(delays):
             raise ApiError(msg)
@@ -77,6 +170,7 @@ class Anthropic:
         # extended thinking: max_tokens must exceed the thinking budget, leave room for the visible answer
         self.max_tokens = max(a.max_tokens, self.thinking + 8000) if self.thinking else a.max_tokens
         self.cache = not getattr(a, 'no_cache', False)
+        self.stream = not getattr(a, 'no_stream', False)
         self.cache_read = self.cache_write = 0
         self.tools = [{'name': t['name'], 'description': t['description'], 'input_schema': t['inputSchema']}
                       for t in tool_specs()]
@@ -114,7 +208,7 @@ class Anthropic:
             body['thinking'] = {'type': 'enabled', 'budget_tokens': self.thinking}
         headers = {'x-api-key': self.key, 'authorization': f'Bearer {self.key}',
                    'anthropic-version': '2023-06-01', 'content-type': 'application/json'}
-        resp = post(self.base + '/v1/messages', headers, body, log)
+        resp = post(self.base + '/v1/messages', headers, body, log, stream=self.stream)
         cu = resp.get('usage') or {}
         cr, cw = cu.get('cache_read_input_tokens') or 0, cu.get('cache_creation_input_tokens') or 0
         self.cache_read += cr
@@ -292,6 +386,8 @@ def main():
                     help='Anthropic extended thinking budget in tokens (0 = off; 8192 = the "high" effort level)')
     ap.add_argument('--task-wall', type=int, default=1500)
     ap.add_argument('--no-cache', action='store_true', help='disable Anthropic prompt caching (for relays that reject cache_control)')
+    ap.add_argument('--no-stream', action='store_true',
+                    help='send Anthropic requests without streaming (streaming avoids proxy timeouts on long thinking turns)')
     ap.add_argument('--tag', default='')
     ap.add_argument('--missing-only', action='store_true',
                     help='only tasks without a current answer of this model in the result store (bin/store.py)')
