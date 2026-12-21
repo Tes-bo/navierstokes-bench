@@ -1,0 +1,11 @@
+FoamFile { version 2.0; format ascii; class volScalarField; location "0"; object T; }
+dimensions [0 0 0 1 0 0 0];
+internalField nonuniform List<scalar> 4(-2.139100629 -2.731549931 -2.670396463 -2.154551344);
+boundaryField
+{
+    left { type fixedValue; value nonuniform List<scalar> 2(-2.278970833 -1.924016507); }
+    right { type fixedValue; value nonuniform List<scalar> 2(-2.969691962 -2.888754889); }
+    bottom { type fixedValue; value nonuniform List<scalar> 2(-2.162985761 -1.931573998); }
+    top { type fixedValue; value nonuniform List<scalar> 2(-2.168473477 -2.240545471); }
+    frontAndBack { type empty; }
+}

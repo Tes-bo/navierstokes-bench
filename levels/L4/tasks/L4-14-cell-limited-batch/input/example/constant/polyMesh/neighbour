@@ -1,0 +1,8 @@
+FoamFile { version 2.0; format ascii; class labelList; location "constant/polyMesh"; object neighbour; }
+4
+(
+1
+2
+3
+3
+)
