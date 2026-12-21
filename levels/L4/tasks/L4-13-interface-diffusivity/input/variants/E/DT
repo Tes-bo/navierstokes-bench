@@ -1,0 +1,10 @@
+FoamFile { version 2.0; format ascii; class volScalarField; object DT; }
+dimensions [0 2 -1 0 0 0 0];
+internalField uniform 3.0;
+boundaryField
+{
+    bottom { type fixedGradient; gradient uniform 0; }
+    top { type calculated; value uniform 7.0; }
+    sides { type empty; }
+    frontBack { type empty; }
+}

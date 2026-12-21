@@ -89,9 +89,11 @@ _BIN = {ast.Add: lambda a, b: a + b, ast.Sub: lambda a, b: a - b, ast.Mult: lamb
 
 
 def _pow(a, b):
-    if abs(b) > 64 and abs(a) > 1.0001:
-        raise ValueError("exponent too large")
-    return a ** b
+    # operands are floats (constants and parameters are converted), so this cannot run away; only overflow
+    try:
+        return a ** b
+    except OverflowError:
+        raise ValueError("power overflows") from None
 
 
 def compile_expr(text, names, int_only=False, max_literals=None, max_distinct=None):
