@@ -11,5 +11,5 @@ purgeWrite 0;
 writeFormat ascii;
 writePrecision 17;
 timeFormat general;
-timePrecision 6;
+timePrecision 8;
 runTimeModifiable false;
