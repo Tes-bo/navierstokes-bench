@@ -83,9 +83,11 @@ class StreamBroken(RuntimeError):
 
 
 # Some proxies end a broken upstream stream with an ordinary end_turn and a short notice as the only text, e.g.
-# '[Upstream stream interrupted before completion - please retry.]'. Treat that as a broken stream, not an answer.
-PROXY_ABORT = re.compile(r'^\s*\[?\s*upstream\b.{0,40}\b(interrupted|aborted|disconnected|failed)\b.{0,80}\bretry\b.{0,10}\]?\s*$',
-                         re.I | re.S)
+# '[Upstream stream interrupted before completion - please retry.]', or replace the reply by a filter notice such as
+# '[Automated safety check interrupted this reply - please rephrase slightly and retry.]'. Treat that as a broken
+# stream, not an answer.
+PROXY_ABORT = re.compile(r'^\s*\[?\s*(upstream|automated safety check)\b.{0,40}\b(interrupted|aborted|disconnected|failed)\b'
+                         r'.{0,80}\bretry\b.{0,10}\]?\s*$', re.I | re.S)
 
 
 def check_proxy_abort(msg):
