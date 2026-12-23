@@ -26,6 +26,8 @@ import sys
 from decimal import Decimal as D, getcontext
 from pathlib import Path
 
+import canary  # tools/canary.py
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import l4  # noqa: E402
 
@@ -338,6 +340,6 @@ if __name__ == "__main__":
     elif cmd == "reference":
         r = reference(sys.argv[3])
         Path(sys.argv[2]).parent.mkdir(parents=True, exist_ok=True)
-        Path(sys.argv[2]).write_text(json.dumps(r, indent=1) + "\n")
+        Path(sys.argv[2]).write_text(json.dumps(canary.tag(r), indent=1) + "\n")
         print(json.dumps({k: r[k] for k in ("p", "Tbar_ext", "Tbar_ext_richardson", "GCI_fine", "err_640", "C2",
                                             "C2_visible", "wrong_paths")}, indent=1))
